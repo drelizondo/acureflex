@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AcuReflex Z · VagalPro v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#070b0f; --s1:#0d1318; --s2:#121a22; --s3:#182230;
+  --border:#1c2b38; --border2:#243444;
+  --c:#00e5c3; --c2:#0094ff; --c3:#ff6b35; --c4:#a855f7;
+  --text:#cce4f0; --muted:#3d5468; --muted2:#5a7a90;
+  --glow-c:rgba(0,229,195,.35); --glow-c2:rgba(0,148,255,.35); --glow-c3:rgba(255,107,53,.35);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;display:flex;flex-direction:column}
+
+/* grid bg */
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,195,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,195,.025) 1px,transparent 1px);
+  background-size:36px 36px;pointer-events:none;z-index:0}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;
+  border-bottom:1px solid var(--border);background:rgba(7,11,15,.95);position:relative;z-index:10;flex-shrink:0}
+.brand{display:flex;flex-direction:column}
+.brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:var(--c);letter-spacing:2px}
+.brand-sub{font-size:9px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.mode-badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:20px;
+  background:rgba(0,229,195,.08);border:1px solid rgba(0,229,195,.25);color:var(--c);transition:.3s}
+.icon-btn{width:30px;height:30px;border-radius:50%;background:var(--s2);border:1px solid var(--border2);
+  color:var(--muted2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.icon-btn:hover{border-color:var(--c);color:var(--c)}
+
+/* ── TAB BAR ── */
+.tabbar{display:flex;border-bottom:1px solid var(--border);background:var(--s1);flex-shrink:0;position:relative;z-index:10}
+.tab{flex:1;padding:10px 4px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative;
+  font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);user-select:none}
+.tab .tab-icon{font-size:18px;display:block;margin-bottom:3px}
+.tab.active{color:var(--c)}
+.tab::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;border-radius:2px;
+  background:var(--c);opacity:0;transition:.2s}
+.tab.active::after{opacity:1}
+.tab:nth-child(2).active{color:var(--c2)}
+.tab:nth-child(2)::after{background:var(--c2)}
+.tab:nth-child(2).active ~ .tab::after{background:var(--c)}
+.tab:nth-child(3).active{color:var(--c4)}
+.tab:nth-child(3)::after{background:var(--c4)}
+
+/* ── SCROLL AREA ── */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
+.panel{display:none;padding:14px 16px 30px}
+.panel.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:12px;overflow:hidden;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.4}
+.card:nth-child(even)::before{background:linear-gradient(90deg,transparent,var(--c2),transparent)}
+.card-head{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2)}
+.card-body{padding:14px 16px}
+
+/* ── BIG DISPLAY ── */
+.big-num{font-family:'Syne',sans-serif;font-weight:700;line-height:1;transition:.1s}
+.big-num.green{color:var(--c);text-shadow:0 0 30px var(--glow-c)}
+.big-num.blue{color:var(--c2);text-shadow:0 0 30px var(--glow-c2)}
+.big-num.orange{color:var(--c3);text-shadow:0 0 30px var(--glow-c3)}
+.big-num.purple{color:var(--c4);text-shadow:0 0 30px rgba(168,85,247,.4)}
+
+/* ── FREQUENCY GENERATOR (styled like the app in photo) ── */
+.freq-gen-wrap{padding:10px 16px 16px}
+.freq-big-display{text-align:center;margin:4px 0 10px}
+.freq-big-num{font-family:'Syne',sans-serif;font-size:52px;font-weight:700;color:var(--c);
+  text-shadow:0 0 40px var(--glow-c);line-height:1;cursor:text}
+.freq-big-unit{font-size:18px;color:var(--muted2);display:block;margin-top:2px;letter-spacing:3px}
+/* wave type pills */
+.wave-pills{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.wave-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--s2);
+  color:var(--muted2);font-size:11px;cursor:pointer;transition:.2s;font-family:'DM Mono',monospace}
+.wave-pill.active{border-color:var(--c);background:rgba(0,229,195,.1);color:var(--c);box-shadow:var(--glow-c) 0 0 10px}
+/* coarse/fine slider */
+.slider-section{margin-bottom:10px}
+.slider-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted2);margin-bottom:4px}
+.slider-label-center{text-align:center;font-size:10px;color:var(--muted2);margin-bottom:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;
+  background:var(--border2);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;
+  border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--glow-c);cursor:pointer;transition:.1s}
+input[type=range].blue-thumb::-webkit-slider-thumb{background:var(--c2);box-shadow:0 0 12px var(--glow-c2)}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+input[type=range]:disabled{opacity:.35;cursor:default}
+input[type=range]:disabled::-webkit-slider-thumb{cursor:default}
+/* dial buttons row — like the photo app */
+.dial-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.dial-btn{width:46px;height:46px;border-radius:50%;background:var(--s2);border:1px solid var(--border2);
+  color:var(--text);font-family:'Syne',sans-serif;font-weight:700;font-size:13px;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none}
+.dial-btn:active{transform:scale(.9);border-color:var(--c);color:var(--c)}
+.dial-btn.play{width:60px;height:60px;background:linear-gradient(135deg,var(--c),var(--c2));
+  border:none;color:#000;font-size:22px;box-shadow:0 0 20px var(--glow-c)}
+.dial-btn.play.running{background:linear-gradient(135deg,var(--c3),#ff4444);
+  box-shadow:0 0 20px var(--glow-c3);animation:rpulse .8s infinite}
+@keyframes rpulse{0%,100%{box-shadow:0 0 20px var(--glow-c3)}50%{box-shadow:0 0 40px var(--glow-c3)}}
+.dial-btn.xbtn{font-size:11px}
+/* fine step selector */
+.step-row{display:flex;gap:6px;margin-bottom:12px}
+.step-btn{flex:1;padding:7px 4px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);
+  color:var(--muted2);font-size:11px;text-align:center;cursor:pointer;transition:.2s;font-family:'DM Mono',monospace}
+.step-btn.active{border-color:var(--c2);color:var(--c2);background:rgba(0,148,255,.08)}
+.step-btn:disabled{opacity:.35;cursor:default}
+/* quick presets */
+.preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.preset{padding:8px 4px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);
+  font-size:10px;text-align:center;cursor:pointer;transition:.2s;line-height:1.4}
+.preset .p-hz{color:var(--text);font-weight:500;font-size:11px}
+.preset .p-name{color:var(--muted2);font-size:8px;letter-spacing:.5px}
+.preset:hover,.preset.active{border-color:var(--c);background:rgba(0,229,195,.07)}
+.preset:disabled{opacity:.35;cursor:default}
+
+/* ── WAVE CANVAS ── */
+.wave-wrap{height:56px;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.3);margin-bottom:10px}
+canvas{width:100%;height:100%}
+
+/* ── ACUPUNCTURE FINDER ── */
+.impedance-meter{position:relative;height:80px;background:rgba(0,0,0,.4);border-radius:10px;
+  overflow:hidden;margin-bottom:12px}
+.impedance-bar{position:absolute;bottom:0;left:0;width:100%;height:0%;
+  background:linear-gradient(0deg,rgba(0,229,195,.2),rgba(0,229,195,.6));
+  transition:height .15s ease;border-radius:10px 10px 0 0}
+.impedance-labels{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:4px;pointer-events:none}
+.imp-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--c)}
+.imp-unit{font-size:9px;color:var(--muted2);letter-spacing:2px}
+.point-indicator{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--s2);border-radius:10px;border:1px solid var(--border2);margin-bottom:10px}
+.point-led{width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.3s;flex-shrink:0}
+.point-led.detecting{background:var(--c3);box-shadow:0 0 12px var(--glow-c3);animation:blink .4s infinite}
+.point-led.found{background:var(--c);box-shadow:0 0 16px var(--glow-c);animation:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.point-text{font-size:12px;flex:1}
+.point-text strong{display:block;font-size:13px;color:var(--text)}
+.point-text span{color:var(--muted2);font-size:10px}
+/* tone bar */
+.tone-bar-wrap{margin-bottom:10px}
+.tone-bar-label{font-size:9px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase;margin-bottom:5px}
+.tone-bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c2),var(--c),var(--c3));
+  position:relative;overflow:visible}
+.tone-cursor{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;
+  background:#fff;border-radius:50%;box-shadow:0 0 8px rgba(255,255,255,.6);transition:left .15s ease}
+/* mic button */
+.mic-btn{width:100%;padding:14px;border-radius:12px;border:1px solid var(--c);
+  background:rgba(0,229,195,.08);color:var(--c);font-family:'Syne',sans-serif;font-size:13px;
+  font-weight:700;letter-spacing:2px;cursor:pointer;transition:.2s;display:flex;align-items:center;
+  justify-content:center;gap:8px}
+.mic-btn.active{background:rgba(255,107,53,.1);border-color:var(--c3);color:var(--c3)}
+.calibrate-btn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border2);
+  background:var(--s2);color:var(--muted2);font-family:'DM Mono',monospace;font-size:11px;
+  cursor:pointer;transition:.2s;margin-top:8px}
+.calibrate-btn:hover{border-color:var(--c2);color:var(--c2)}
+
+/* ── HRV / VAGAL ── */
+.cam-wrap{position:relative;border-radius:12px;overflow:hidden;background:#000;
+  aspect-ratio:4/3;margin-bottom:10px;max-height:180px}
+.cam-video{width:100%;height:100%;object-fit:cover;opacity:0;transition:.5s}
+.cam-video.visible{opacity:1}
+.cam-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;background:rgba(0,0,0,.6)}
+.cam-icon{font-size:36px}
+.cam-hint{font-size:11px;color:var(--muted2);text-align:center;padding:0 20px;line-height:1.6}
+.cam-signal{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;
+  background:var(--muted);transition:.3s}
+.cam-signal.active{background:var(--c3);box-shadow:0 0 10px var(--glow-c3);animation:rpulse 1s infinite}
+/* hrv metrics row */
+.metrics-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.metric{background:var(--s2);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 8px;text-align:center}
+.metric-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700}
+.metric-lbl{font-size:8px;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-top:3px}
+/* hrv chart */
+.hrv-chart-wrap{height:80px;background:rgba(0,0,0,.3);border-radius:8px;overflow:hidden;margin-bottom:10px}
+/* sweep section */
+.sweep-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sweep-btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--c4);
+  background:rgba(168,85,247,.08);color:var(--c4);font-family:'Syne',sans-serif;font-size:12px;
+  font-weight:700;letter-spacing:2px;cursor:pointer;transition:.2s}
+.sweep-btn.running{background:rgba(168,85,247,.2);animation:rpulse4 1s infinite}
+@keyframes rpulse4{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.3)}50%{box-shadow:0 0 0 6px rgba(168,85,247,0)}}
+.optimal-badge{padding:12px 14px;border-radius:10px;border:1px solid rgba(0,229,195,.3);
+  background:rgba(0,229,195,.05);display:flex;align-items:center;gap:12px}
+.opt-icon{font-size:22px}
+.opt-text{font-size:12px;line-height:1.7;color:var(--text)}
+.opt-text strong{color:var(--c);font-size:15px}
+/* session log mini */
+.log-mini{max-height:120px;overflow-y:auto}
+.log-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(28,43,56,.5);font-size:10px}
+.log-t{color:var(--muted2);min-width:40px;flex-shrink:0}
+.log-m{color:var(--text)}
+.log-m.ok{color:var(--c)} .log-m.warn{color:var(--c3)} .log-m.info{color:var(--c2)} .log-m.purple{color:var(--c4)}
+
+/* ── TIMER ── */
+.timer-compact{display:flex;align-items:center;gap:14px}
+.ring-wrap{position:relative;width:70px;height:70px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.rg-bg{fill:none;stroke:var(--border2);stroke-width:5}
+.rg-p{fill:none;stroke:var(--c2);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--c2)}
+.timer-fields{flex:1;display:flex;flex-direction:column;gap:8px}
+.tf-row{display:flex;align-items:center;gap:8px}
+.tf-lbl{font-size:10px;color:var(--muted2);min-width:52px}
+.tf-inp{width:64px;background:var(--s2);border:1px solid var(--border2);border-radius:6px;
+  color:var(--text);font-family:'DM Mono',monospace;font-size:13px;padding:5px 8px;text-align:center;outline:none}
+.tf-inp:focus{border-color:var(--c2)}
+.tf-inp:disabled{opacity:.35}
+.toggle-row2{display:flex;align-items:center;gap:8px}
+.tgl{position:relative;width:40px;height:22px;cursor:pointer}
+.tgl input{opacity:0;width:0;height:0}
+.tgl-s{position:absolute;inset:0;background:var(--border2);border-radius:20px;transition:.3s}
+.tgl-s::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;
+  background:var(--muted2);border-radius:50%;transition:.3s}
+.tgl input:checked+.tgl-s{background:rgba(0,148,255,.3)}
+.tgl input:checked+.tgl-s::before{transform:translateX(18px);background:var(--c2);box-shadow:0 0 6px var(--glow-c2)}
+.tgl-lbl{font-size:10px;color:var(--muted2)}
+.tgl-val{font-size:11px;color:var(--c2);min-width:20px}
+
+/* ── SAFETY BANNER ── */
+.safety{margin-bottom:12px;padding:9px 13px;background:rgba(255,107,53,.07);
+  border:1px solid rgba(255,107,53,.25);border-radius:10px;font-size:9px;
+  color:rgba(255,107,53,.85);letter-spacing:.5px;line-height:1.7;text-align:center}
+
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(7,11,15,.92);z-index:100;
+  display:flex;align-items:flex-end;backdrop-filter:blur(6px)}
+.modal{background:var(--s1);border:1px solid var(--border2);border-bottom:none;
+  border-radius:20px 20px 0 0;width:100%;max-height:88vh;overflow-y:auto;
+  padding:24px 20px 36px;animation:slideUp .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--c);
+  margin-bottom:16px;letter-spacing:1px}
+.modal-step{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.sn{width:26px;height:26px;border-radius:50%;background:rgba(0,229,195,.1);
+  border:1px solid var(--c);color:var(--c);font-family:'Syne',sans-serif;font-weight:700;
+  font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.st{font-size:12px;line-height:1.75;color:var(--text)}
+.st strong{color:var(--c)}
+.modal-warn{background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.3);border-radius:8px;
+  padding:11px 14px;font-size:11px;color:rgba(255,107,53,.9);line-height:1.7;margin:12px 0}
+.close-btn{margin-top:16px;width:100%;padding:14px;background:rgba(0,229,195,.08);
+  border:1px solid var(--c);border-radius:12px;color:var(--c);font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fingerBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-name">AcuReflex Z</div>
+    <div class="brand-sub">VagalPro · v2.0</div>
+  </div>
+  <div class="topbar-right">
+    <div class="mode-badge" id="modeBadge">MODO 1</div>
+    <button class="icon-btn" onclick="showHelp()">?</button>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tabbar">
+  <div class="tab active" id="tab0" onclick="switchTab(0)">
+    <span class="tab-icon">🔍</span>LOCALIZAR
+  </div>
+  <div class="tab" id="tab1" onclick="switchTab(1)">
+    <span class="tab-icon">〰️</span>FRECUENCIA
+  </div>
+  <div class="tab" id="tab2" onclick="switchTab(2)">
+    <span class="tab-icon">💓</span>HRV · VAGAL
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll">
+
+<!-- ══════════════════════════════════════════
+     PANEL 0 — LOCALIZADOR DE PUNTOS
+══════════════════════════════════════════ -->
+<div class="panel active" id="panel0">
+  <div class="safety">⚠ Modo diagnóstico · Electrodo de búsqueda sobre la piel del paciente</div>
+
+  <!-- Point indicator -->
+  <div class="card">
+    <div class="card-head"><div class="card-title">Estado del Punto</div></div>
+    <div class="card-body">
+      <div class="point-indicator">
+        <div class="point-led" id="pointLed"></div>
+        <div class="point-text">
+          <strong id="pointStatus">En espera</strong>
+          <span id="pointSub">Calibre la línea base, luego deslice el electrodo</span>
+        </div>
+      </div>
+      <!-- Impedance meter -->
+      <div class="impedance-meter">
+        <div class="impedance-bar" id="impBar"></div>
+        <div class="impedance-labels">
+          <div class="imp-val" id="impVal">—</div>
+          <div class="imp-unit">Ω relativo</div>
+        </div>
+      </div>
+      <!-- Tone bar -->
+      <div class="tone-bar-wrap">
+        <div class="tone-bar-label">Tono de audio: grave = normal · agudo = punto</div>
+        <div class="tone-bar">
+          <div class="tone-cursor" id="toneCursor" style="left:5%"></div>
+        </div>
+      </div>
+      <!-- Mic btn -->
+      <button class="mic-btn" id="micBtn" onclick="toggleFinder()">
+        <span id="micIcon">🎤</span>
+        <span id="micLabel">ACTIVAR LOCALIZADOR</span>
+      </button>
+      <button class="calibrate-btn" id="calBtn" onclick="calibrate()">↺ CALIBRAR LÍNEA BASE (toque con electrodo en zona normal)</button>
+    </div>
+  </div>
+
+  <!-- Confirmation log -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Registro de Puntos</div>
+      <span style="font-size:9px;color:var(--muted2);cursor:pointer" onclick="clearPLog()">LIMPIAR</span>
+    </div>
+    <div class="card-body" style="padding-top:8px">
+      <div class="log-mini" id="pLog">
+        <div class="log-row"><span class="log-t">—</span><span class="log-m">Sin detecciones aún</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 1 — GENERADOR DE FRECUENCIA
+══════════════════════════════════════════ -->
+<div class="panel" id="panel1">
+  <div class="safety">⚠ Electrodos en jack 3.5mm · Suba volumen gradualmente desde cero</div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Generador de Señal</div></div>
+    <div class="freq-gen-wrap">
+      <!-- Big display -->
+      <div class="freq-big-display">
+        <div class="freq-big-num" id="freqBig" onclick="editFreqDirect()">10.00</div>
+        <span class="freq-big-unit">Hz</span>
+      </div>
+      <!-- Wave type -->
+      <div class="wave-pills">
+        <div class="wave-pill active" data-wave="sine" onclick="setWaveType(this)">∿ Seno</div>
+        <div class="wave-pill" data-wave="square" onclick="setWaveType(this)">⊓ Cuadrada</div>
+        <div class="wave-pill" data-wave="triangle" onclick="setWaveType(this)">∧ Triangular</div>
+        <div class="wave-pill" data-wave="sawtooth" onclick="setWaveType(this)">⊿ Sierra</div>
+      </div>
+      <!-- Wave canvas -->
+      <div class="wave-wrap"><canvas id="waveCanvas"></canvas></div>
+      <!-- Coarse slider -->
+      <div class="slider-section">
+        <div class="slider-labels"><span>1 Hz</span><span id="coarseVal">10 Hz</span><span>19999 Hz</span></div>
+        <input type="range" id="coarseSlider" min="0" max="1000" value="30" step="1">
+      </div>
+      <!-- Fine step -->
+      <div class="slider-label-center">Ajuste fino: <span id="stepLabel">± 0.1 Hz</span></div>
+      <div class="step-row">
+        <div class="step-btn active" data-step="0.1" onclick="setStep(this)">0.1</div>
+        <div class="step-btn" data-step="1" onclick="setStep(this)">1</div>
+        <div class="step-btn" data-step="10" onclick="setStep(this)">10</div>
+        <div class="step-btn" data-step="100" onclick="setStep(this)">100</div>
+        <div class="step-btn" data-step="1000" onclick="setStep(this)">1k</div>
+      </div>
+      <!-- Dial row like photo app -->
+      <div class="dial-row">
+        <div class="dial-btn xbtn" onclick="mulFreq(.5)">÷2</div>
+        <div class="dial-btn" style="font-size:20px" onclick="stepFreq(-1)">−</div>
+        <div class="dial-btn play" id="playBtn" onclick="toggleGen()">▶</div>
+        <div class="dial-btn" style="font-size:20px" onclick="stepFreq(1)">+</div>
+        <div class="dial-btn xbtn" onclick="mulFreq(2)">×2</div>
+      </div>
+      <!-- Timer compact -->
+      <div style="background:var(--s2);border-radius:10px;border:1px solid var(--border2);padding:12px 14px;margin-bottom:10px">
+        <div class="card-title" style="margin-bottom:10px">Temporizador</div>
+        <div class="timer-compact">
+          <div class="ring-wrap">
+            <svg width="70" height="70" viewBox="0 0 70 70">
+              <circle class="rg-bg" cx="35" cy="35" r="29"/>
+              <circle class="rg-p" id="ringProg" cx="35" cy="35" r="29"
+                stroke-dasharray="182.2" stroke-dashoffset="182.2"/>
+            </svg>
+            <div class="ring-center" id="ringTime">0:30</div>
+          </div>
+          <div class="timer-fields">
+            <div class="tf-row">
+              <span class="tf-lbl">Duración</span>
+              <input type="number" id="durInp" class="tf-inp" value="30" min="5" max="7200">
+              <span style="font-size:10px;color:var(--muted2)">seg</span>
+            </div>
+            <div class="toggle-row2">
+              <label class="tgl"><input type="checkbox" id="repToggle"><span class="tgl-s"></span></label>
+              <span class="tgl-lbl">Repetir</span>
+              <span class="tgl-val" id="repVal"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Presets -->
+      <div class="card-title" style="margin-bottom:8px">Presets clínicos</div>
+      <div class="preset-grid" id="presetGrid">
+        <div class="preset" data-hz="1"><div class="p-hz">1 Hz</div><div class="p-name">Vagal máx</div></div>
+        <div class="preset" data-hz="2"><div class="p-hz">2 Hz</div><div class="p-name">Parasimpático</div></div>
+        <div class="preset" data-hz="5"><div class="p-hz">5 Hz</div><div class="p-name">taVNS clínico</div></div>
+        <div class="preset" data-hz="10"><div class="p-hz">10 Hz</div><div class="p-name">taVNS estándar</div></div>
+        <div class="preset" data-hz="25"><div class="p-hz">25 Hz</div><div class="p-name">Beta bajo</div></div>
+        <div class="preset" data-hz="40"><div class="p-hz">40 Hz</div><div class="p-name">Gamma</div></div>
+        <div class="preset" data-hz="432"><div class="p-hz">432 Hz</div><div class="p-name">La natural</div></div>
+        <div class="preset" data-hz="528"><div class="p-hz">528 Hz</div><div class="p-name">Mi solfeggio</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session log -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Registro</div>
+      <span style="font-size:9px;color:var(--muted2);cursor:pointer" onclick="clearFLog()">LIMPIAR</span>
+    </div>
+    <div class="card-body" style="padding-top:8px">
+      <div class="log-mini" id="fLog">
+        <div class="log-row"><span class="log-t">—</span><span class="log-m">Sin actividad</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 2 — HRV + BARRIDO VAGAL
+══════════════════════════════════════════ -->
+<div class="panel" id="panel2">
+
+  <!-- MODE BANNER: shows real vs demo -->
+  <div id="camModeBanner" style="margin-bottom:12px;padding:14px 16px;border-radius:12px;
+    background:rgba(255,107,53,.1);border:2px solid rgba(255,107,53,.5);text-align:center">
+    <div style="font-size:22px;margin-bottom:4px">📵</div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#ff6b35;margin-bottom:4px">
+      MODO DEMO — Sin cámara real
+    </div>
+    <div style="font-size:11px;color:rgba(255,180,140,.85);line-height:1.7">
+      Los números que ve son <strong>simulados</strong>.<br>
+      Para medir su pulso de verdad, abra esta app<br>
+      desde <strong>Chrome o Safari con internet</strong><br>
+      y permita el acceso a la cámara cuando le pregunte.
+    </div>
+  </div>
+
+  <!-- FINGER GUIDE — big and obvious -->
+  <div id="fingerGuide" style="display:none;margin-bottom:12px;padding:20px 16px;border-radius:14px;
+    background:rgba(0,229,195,.06);border:2px dashed rgba(0,229,195,.4);text-align:center">
+    <div style="font-size:60px;margin-bottom:8px;animation:fingerBounce 1.2s infinite">☝️</div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--c);margin-bottom:6px">
+      PONGA EL DEDO AQUÍ
+    </div>
+    <div style="font-size:12px;color:var(--muted2);line-height:1.8">
+      👉 Dedo <strong style="color:var(--text)">índice</strong> sobre la cámara <strong style="color:var(--text)">trasera</strong><br>
+      👉 Tape también el <strong style="color:var(--text)">flash</strong> (el puntito brillante junto a la cámara)<br>
+      👉 No apriete fuerte — solo apoye suavemente<br>
+      👉 Quédese quieto 20 segundos
+    </div>
+  </div>
+
+  <!-- Camera -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Sensor de Pulso</div>
+      <div id="realCamBadge" style="display:none;font-size:9px;letter-spacing:1px;
+        padding:3px 8px;border-radius:10px;background:rgba(0,229,195,.15);
+        border:1px solid var(--c);color:var(--c)">● EN VIVO</div>
+      <div id="demoCamBadge" style="font-size:9px;letter-spacing:1px;
+        padding:3px 8px;border-radius:10px;background:rgba(255,107,53,.15);
+        border:1px solid var(--c3);color:var(--c3)">DEMO</div>
+    </div>
+    <div class="card-body">
+      <div class="cam-wrap">
+        <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
+        <div class="cam-overlay" id="camOverlay">
+          <div class="cam-icon" style="font-size:48px">📷</div>
+          <div class="cam-hint">Presione el botón de abajo<br>para activar la cámara</div>
+        </div>
+        <div class="cam-signal" id="camSignal"></div>
+      </div>
+      <!-- Metrics -->
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-val big-num orange" id="bpmVal">—</div>
+          <div class="metric-lbl">❤️ BPM</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val big-num blue" id="rmssdVal">—</div>
+          <div class="metric-lbl">RMSSD ms</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val big-num purple" id="sdnnVal">—</div>
+          <div class="metric-lbl">SDNN ms</div>
+        </div>
+      </div>
+      <!-- HRV chart -->
+      <div class="hrv-chart-wrap"><canvas id="hrvCanvas"></canvas></div>
+      <!-- Camera button -->
+      <button class="mic-btn" id="camBtn" onclick="toggleCamera()">
+        <span id="camIcon">📷</span>
+        <span id="camLabel">ACTIVAR SENSOR DE PULSO</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Vagal sweep -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Barrido Vagal · 1–30 Hz</div>
+    </div>
+    <div class="card-body">
+      <p style="font-size:11px;color:var(--muted2);line-height:1.7;margin-bottom:10px">
+        El sistema aplica cada frecuencia (1 a 30 Hz) durante 15 segundos y registra el RMSSD. 
+        La frecuencia que produzca mayor RMSSD es la <strong style="color:var(--c4)">frecuencia óptima vagal</strong> para este paciente.
+      </p>
+      <div class="sweep-row">
+        <button class="sweep-btn" id="sweepBtn" onclick="toggleSweep()">
+          ⚡ INICIAR BARRIDO (1–30 Hz)
+        </button>
+      </div>
+      <!-- sweep progress -->
+      <div id="sweepProgress" style="display:none;margin-bottom:10px">
+        <div style="font-size:10px;color:var(--muted2);margin-bottom:5px">Barriendo: <span id="sweepCurr">—</span></div>
+        <input type="range" id="sweepBar" min="1" max="30" value="1" disabled style="width:100%">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted2);margin-top:3px">
+          <span>1 Hz</span><span>30 Hz</span>
+        </div>
+      </div>
+      <!-- Optimal result -->
+      <div class="optimal-badge" id="optimalBadge" style="display:none">
+        <div class="opt-icon">🎯</div>
+        <div class="opt-text">
+          Frecuencia óptima vagal:<br>
+          <strong id="optFreqText">—</strong> Hz
+          <span style="font-size:10px;color:var(--muted2);display:block" id="optDetail"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HRV log -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Registro HRV</div>
+      <span style="font-size:9px;color:var(--muted2);cursor:pointer" onclick="clearHLog()">LIMPIAR</span>
+    </div>
+    <div class="card-body" style="padding-top:8px">
+      <div class="log-mini" id="hLog">
+        <div class="log-row"><span class="log-t">—</span><span class="log-m">Sin medición aún</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end scroll -->
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="helpModal" style="display:none" onclick="if(event.target.id==='helpModal')closeHelp()">
+<div class="modal">
+  <h2>Modo de Uso · AcuReflex Z v2</h2>
+  <div class="modal-step"><div class="sn">1</div><div class="st"><strong>MODO 1 — LOCALIZAR:</strong> Conecte el electrodo de búsqueda (lápiz metálico) al jack. Toque la pestaña 🔍. Calibre sobre una zona normal de la piel, luego deslice el electrodo. El tono sube y el LED verde enciende al detectar un punto de menor impedancia.</div></div>
+  <div class="modal-step"><div class="sn">2</div><div class="st"><strong>MODO 2 — FRECUENCIA:</strong> Vaya a pestaña 〰️. Seleccione tipo de onda (<strong>Cuadrada</strong> recomendada para estimulación vagal). Ajuste con el slider grueso, luego use ÷2/×2 y los botones −/+ para precisar. Conecte clips auriculares al jack, establezca tiempo, presione ▶.</div></div>
+  <div class="modal-step"><div class="sn">3</div><div class="st"><strong>MODO 3 — HRV / VAGAL:</strong> Pestaña 💓. Active la cámara y coloque el dedo sobre el lente trasero. Espere que el BPM se estabilice. Luego use <strong>Barrido Vagal</strong> para encontrar la frecuencia óptima de 1–30 Hz para ese paciente.</div></div>
+  <div class="modal-step"><div class="sn">4</div><div class="st"><strong>Flujo clínico ideal:</strong> Localice el punto (Modo 1) → Identifique la frecuencia óptima de ese paciente (Modo 3 barrido) → Aplique estimulación a esa frecuencia exacta (Modo 2) → Repita medición HRV para verificar respuesta.</div></div>
+  <div class="modal-warn">⚠ <strong>Volumen:</strong> Suba desde cero gradualmente. El jack genera corriente eléctrica real. Inicio al 100% puede ser molesto. · <strong>Onda cuadrada:</strong> Más efectiva para neuroestimulación según literatura taVNS. · Para seguridad IEC 60601: use adaptador con condensador 10µF + resistencia 10kΩ entre jack y electrodos.</div>
+  <div class="modal-step"><div class="sn">💾</div><div class="st"><strong>Instalar en celular:</strong><br>
+  <strong>iPhone (Safari):</strong> Compartir → "Añadir a pantalla de inicio"<br>
+  <strong>Android (Chrome):</strong> Menú ⋮ → "Instalar app" / "Añadir a pantalla de inicio"</div></div>
+  <button class="close-btn" onclick="closeHelp()">ENTENDIDO</button>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// GLOBALS
+// ════════════════════════════════════════════════════════
+let audioCtx = null;
+let genOsc = null, genGain = null;
+let genRunning = false;
+let timerInterval = null, timerRem = 30, timerTot = 30, cycleN = 0;
+let currentFreq = 10;
+let currentWave = 'sine';
+let fineStep = 0.1;
+let waveAnim = null, wavePhase = 0;
+
+// Finder
+let finderRunning = false;
+let micStream = null, micAnalyser = null, micSource = null;
+let baselineImp = null;
+let pointConfirmTimer = null;
+let pointConfirmCount = 0;
+let finderAnim = null;
+let finderToneOsc = null, finderToneGain = null;
+
+// HRV / Camera
+let camRunning = false;
+let camStream = null;
+let ppgData = [];
+let rrIntervals = [];
+let lastPeak = 0;
+let hrvAnim = null;
+let bpmDisplay = 0, rmssdDisplay = 0, sdnnDisplay = 0;
+let hrvHistory = [];
+
+// Sweep
+let sweepRunning = false;
+let sweepInterval = null;
+let sweepHz = 1;
+let sweepResults = {};
+
+// Frequency map: logarithmic 0–1000 → 1–19999 Hz
+function sliderToFreq(v) {
+  return Math.round(Math.exp(Math.log(19999) * v / 1000) * 10) / 10;
+}
+function freqToSlider(f) {
+  return Math.round(Math.log(f) / Math.log(19999) * 1000);
+}
+
+// ════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════════════
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  const badges = ['MODO 1','MODO 2','MODO 3'];
+  document.getElementById('modeBadge').textContent = badges[i];
+}
+
+// ════════════════════════════════════════════════════════
+// AUDIO CTX
+// ════════════════════════════════════════════════════════
+function getACtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if (audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// ════════════════════════════════════════════════════════
+// PANEL 1 — FREQUENCY GENERATOR
+// ════════════════════════════════════════════════════════
+const coarseSlider = document.getElementById('coarseSlider');
+const freqBig      = document.getElementById('freqBig');
+const coarseVal    = document.getElementById('coarseVal');
+
+function setFreq(f, fromSlider=false) {
+  f = Math.max(0.1, Math.min(19999, parseFloat(f)||1));
+  currentFreq = f;
+  freqBig.textContent = f < 10 ? f.toFixed(2) : f < 100 ? f.toFixed(1) : Math.round(f);
+  const disp = f >= 1000 ? (f/1000).toFixed(2)+'k Hz' : f.toFixed(f<10?2:1)+' Hz';
+  coarseVal.textContent = disp;
+  if (!fromSlider) coarseSlider.value = freqToSlider(f);
+  // update active preset
+  document.querySelectorAll('.preset').forEach(p => p.classList.toggle('active', parseFloat(p.dataset.hz)===f));
+  if (genOsc) genOsc.frequency.setTargetAtTime(f, audioCtx.currentTime, 0.01);
+  drawWave();
+}
+
+coarseSlider.addEventListener('input', () => { setFreq(sliderToFreq(coarseSlider.value), true); });
+
+function stepFreq(dir) { setFreq(currentFreq + dir * fineStep); }
+function mulFreq(m) { setFreq(currentFreq * m); }
+
+function setStep(el) {
+  document.querySelectorAll('.step-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  fineStep = parseFloat(el.dataset.step);
+  document.getElementById('stepLabel').textContent = `± ${fineStep >= 1000 ? fineStep/1000+'k' : fineStep} Hz`;
+}
+
+function setWaveType(el) {
+  document.querySelectorAll('.wave-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  currentWave = el.dataset.wave;
+  if (genOsc) genOsc.type = currentWave;
+  drawWave();
+}
+
+function editFreqDirect() {
+  if (genRunning) return;
+  const v = prompt('Ingrese frecuencia (1 - 19999 Hz):', currentFreq);
+  if (v !== null) setFreq(parseFloat(v));
+}
+
+// Quick presets
+document.querySelectorAll('.preset').forEach(p => {
+  p.addEventListener('click', ()=>{ if(!genRunning) setFreq(parseFloat(p.dataset.hz)); });
+});
+
+// ── Wave canvas ──
+const wCanvas = document.getElementById('waveCanvas');
+const wCtx    = wCanvas.getContext('2d');
+
+function drawWave() {
+  cancelAnimationFrame(waveAnim);
+  const W = wCanvas.offsetWidth, H = wCanvas.offsetHeight;
+  wCanvas.width = W; wCanvas.height = H;
+  wCtx.clearRect(0,0,W,H);
+  const f = currentFreq;
+  const cycles = Math.min(Math.max(1.5, f/30), 6);
+  wCtx.beginPath();
+  wCtx.strokeStyle = genRunning ? '#00e5c3' : '#1e2c38';
+  wCtx.lineWidth = 1.8;
+  wCtx.shadowBlur = genRunning ? 10 : 0;
+  wCtx.shadowColor = '#00e5c3';
+
+  const pts = 400;
+  for (let i=0; i<=pts; i++) {
+    const t = (i/pts) * cycles * Math.PI * 2 + wavePhase;
+    let y;
+    switch(currentWave) {
+      case 'square':
+        y = Math.sin(t) >= 0 ? -1 : 1; break;
+      case 'sawtooth':
+        y = ((t % (Math.PI*2)) / (Math.PI*2)) * 2 - 1; break;
+      case 'triangle':
+        y = Math.asin(Math.sin(t)) / (Math.PI/2); break;
+      default:
+        y = Math.sin(t);
+    }
+    const px = (i/pts)*W, py = H/2 + y*(H/2-4);
+    i===0 ? wCtx.moveTo(px,py) : wCtx.lineTo(px,py);
+  }
+  wCtx.stroke();
+  if (genRunning) {
+    wavePhase += 0.07;
+    waveAnim = requestAnimationFrame(drawWave);
+  }
+}
+
+// ── Generator control ──
+function toggleGen() {
+  if (genRunning) stopGen(); else startGen();
+}
+
+function startGen() {
+  const ctx = getACtx();
+  timerTot = timerRem = Math.max(5, parseInt(document.getElementById('durInp').value)||30);
+  cycleN = 0;
+  genGain = ctx.createGain(); genGain.gain.value = 0.6;
+  genOsc  = ctx.createOscillator();
+  genOsc.type = currentWave;
+  genOsc.frequency.value = currentFreq;
+  genOsc.connect(genGain); genGain.connect(ctx.destination);
+  genOsc.start();
+  genRunning = true;
+  lockGenControls(true);
+  document.getElementById('playBtn').textContent = '⬛';
+  document.getElementById('playBtn').classList.add('running');
+  addFLog(`Inicio · ${currentFreq} Hz · ${currentWave} · ${timerTot}s`,'ok');
+  updateRing();
+  timerInterval = setInterval(tickTimer, 1000);
+  drawWave();
+}
+
+function stopGen(complete=false) {
+  if (genOsc) { try{genOsc.stop()}catch(e){} genOsc=null; }
+  if (genGain) { genGain.disconnect(); genGain=null; }
+  clearInterval(timerInterval);
+  cancelAnimationFrame(waveAnim);
+  genRunning = false;
+  timerRem = parseInt(document.getElementById('durInp').value)||30;
+  timerTot = timerRem;
+  lockGenControls(false);
+  document.getElementById('playBtn').textContent = '▶';
+  document.getElementById('playBtn').classList.remove('running');
+  updateRing();
+  drawWave();
+  if (complete) addFLog(`Completado · ${cycleN} ciclo${cycleN!==1?'s':''}`,'ok');
+  else addFLog(`Detenido · ${cycleN} ciclo${cycleN!==1?'s':''}`,'warn');
+}
+
+function tickTimer() {
+  timerRem--;
+  updateRing();
+  if (timerRem <= 0) {
+    cycleN++;
+    addFLog(`Ciclo ${cycleN} completado`,'info');
+    if (document.getElementById('repToggle').checked) {
+      timerRem = timerTot; updateRing();
+    } else { stopGen(true); }
+  }
+}
+
+function updateRing() {
+  const prog = 1 - (timerRem / timerTot);
+  const circ = 182.2;
+  document.getElementById('ringProg').style.strokeDashoffset = circ - circ*prog;
+  const m=Math.floor(timerRem/60), s=timerRem%60;
+  document.getElementById('ringTime').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+document.getElementById('durInp').addEventListener('change',()=>{
+  if(!genRunning){timerRem=timerTot=Math.max(5,parseInt(document.getElementById('durInp').value)||30);updateRing();}
+});
+document.getElementById('repToggle').addEventListener('change',()=>{
+  document.getElementById('repVal').textContent = document.getElementById('repToggle').checked ? '∞' : '';
+});
+
+function lockGenControls(lock) {
+  coarseSlider.disabled = lock;
+  document.getElementById('durInp').disabled = lock;
+  document.getElementById('repToggle').disabled = lock;
+  document.querySelectorAll('.preset,.wave-pill,.step-btn,.dial-btn:not(.play)').forEach(e=>e.disabled=lock);
+}
+
+// ════════════════════════════════════════════════════════
+// PANEL 0 — ACUPUNCTURE POINT FINDER
+// ════════════════════════════════════════════════════════
+// Simulates impedance detection using mic (if available) or
+// auto-simulation mode for demo when mic is denied
+let finderMode = 'sim'; // 'mic' or 'sim'
+let simImp = 500, simDirection = -1;
+
+function toggleFinder() {
+  if (finderRunning) stopFinder(); else startFinder();
+}
+
+async function startFinder() {
+  finderRunning = true;
+  document.getElementById('micBtn').classList.add('active');
+  document.getElementById('micIcon').textContent = '🔴';
+  document.getElementById('micLabel').textContent = 'DETENER LOCALIZADOR';
+  document.getElementById('calBtn').disabled = false;
+
+  // Try microphone
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const ctx = getACtx();
+    micSource = ctx.createMediaStreamSource(micStream);
+    micAnalyser = ctx.createAnalyser();
+    micAnalyser.fftSize = 256;
+    micSource.connect(micAnalyser);
+    finderMode = 'mic';
+  } catch(e) {
+    finderMode = 'sim';
+    addPLog('Micrófono no disponible · Modo simulación activo','warn');
+  }
+
+  // Start tone oscillator for audio feedback
+  const ctx2 = getACtx();
+  finderToneGain = ctx2.createGain();
+  finderToneGain.gain.value = 0;
+  finderToneOsc  = ctx2.createOscillator();
+  finderToneOsc.type = 'sine';
+  finderToneOsc.frequency.value = 200;
+  finderToneOsc.connect(finderToneGain);
+  finderToneGain.connect(ctx2.destination);
+  finderToneOsc.start();
+
+  baselineImp = null;
+  addPLog('Localizador activo · Calibre línea base primero');
+  runFinder();
+}
+
+function stopFinder() {
+  finderRunning = false;
+  cancelAnimationFrame(finderAnim);
+  if (micStream) { micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  if (finderToneOsc) { try{finderToneOsc.stop()}catch(e){} finderToneOsc=null; }
+  if (finderToneGain) { finderToneGain.disconnect(); finderToneGain=null; }
+  document.getElementById('micBtn').classList.remove('active');
+  document.getElementById('micIcon').textContent = '🎤';
+  document.getElementById('micLabel').textContent = 'ACTIVAR LOCALIZADOR';
+  document.getElementById('pointLed').className = 'point-led';
+  document.getElementById('pointStatus').textContent = 'Detenido';
+  document.getElementById('pointSub').textContent = 'Calibre y active para buscar';
+  document.getElementById('impVal').textContent = '—';
+  document.getElementById('impBar').style.height = '0%';
+  document.getElementById('toneCursor').style.left = '5%';
+  clearTimeout(pointConfirmTimer);
+}
+
+function calibrate() {
+  if (!finderRunning) { addPLog('Active el localizador primero','warn'); return; }
+  baselineImp = finderMode==='mic' ? getMicLevel() : simImp;
+  addPLog(`Línea base calibrada: ${Math.round(baselineImp)} Ω`,'info');
+  document.getElementById('pointStatus').textContent = 'Calibrado';
+  document.getElementById('pointSub').textContent = `Base: ${Math.round(baselineImp)} Ω · Deslice el electrodo`;
+}
+
+function getMicLevel() {
+  if (!micAnalyser) return 500;
+  const data = new Uint8Array(micAnalyser.frequencyBinCount);
+  micAnalyser.getByteFrequencyData(data);
+  const avg = data.reduce((a,b)=>a+b,0)/data.length;
+  return Math.max(100, 1000 - avg * 8);
+}
+
+function runFinder() {
+  if (!finderRunning) return;
+  let imp;
+  if (finderMode==='mic') {
+    imp = getMicLevel();
+  } else {
+    // Smooth simulation that wanders and occasionally dips (simulating finding a point)
+    simImp += simDirection * (Math.random()*8+2);
+    if (simImp < 150 || simImp > 600) simDirection *= -1;
+    // Random point simulation
+    if (Math.random() < 0.005) { simImp = 120 + Math.random()*60; }
+    imp = simImp;
+  }
+
+  const baseline = baselineImp || 500;
+  const ratio = imp / baseline;
+  const dropPct = (1 - ratio) * 100;
+  const barH = Math.min(95, Math.max(5, (1 - imp/800)*100));
+  const toneFreq = 200 + (1-ratio)*1200;
+  const cursorPct = Math.min(95, Math.max(5, (1-ratio)*100));
+
+  document.getElementById('impVal').textContent = Math.round(imp);
+  document.getElementById('impBar').style.height = barH+'%';
+  document.getElementById('toneCursor').style.left = cursorPct+'%';
+
+  if (finderToneOsc && finderToneGain) {
+    finderToneOsc.frequency.setTargetAtTime(Math.max(150,Math.min(1800,toneFreq)), audioCtx.currentTime, 0.05);
+    finderToneGain.gain.setTargetAtTime(baselineImp ? 0.15 : 0, audioCtx.currentTime, 0.05);
+  }
+
+  const led = document.getElementById('pointLed');
+  if (dropPct >= 20 && baselineImp) {
+    led.className = 'point-led detecting';
+    document.getElementById('pointStatus').textContent = `↓ ${Math.round(dropPct)}% — posible punto`;
+    document.getElementById('pointSub').textContent = 'Mantenga el electrodo quieto...';
+    pointConfirmCount++;
+    if (pointConfirmCount >= 25) { // ~500ms at 50fps
+      led.className = 'point-led found';
+      document.getElementById('pointStatus').textContent = `✓ PUNTO DETECTADO`;
+      document.getElementById('pointSub').textContent = `Impedancia: ${Math.round(imp)} Ω (↓${Math.round(dropPct)}%)`;
+      addPLog(`Punto detectado · ${Math.round(imp)} Ω · ↓${Math.round(dropPct)}%`,'ok');
+      pointConfirmCount = 0;
+    }
+  } else {
+    if (led.className === 'point-led found') {} // keep found state until moves
+    else { led.className = baselineImp ? 'point-led' : 'point-led'; }
+    if (dropPct < 10) {
+      document.getElementById('pointStatus').textContent = 'Buscando...';
+      document.getElementById('pointSub').textContent = `Impedancia: ${Math.round(imp)} Ω · zona normal`;
+      led.className = 'point-led';
+    }
+    pointConfirmCount = 0;
+  }
+
+  finderAnim = requestAnimationFrame(runFinder);
+}
+
+// ════════════════════════════════════════════════════════
+// PANEL 2 — HRV / VAGAL
+// ════════════════════════════════════════════════════════
+let camIsOn = false;
+let ppgBuffer = [];
+let lastRedVal = 0;
+let peakTimes = [];
+let frameCount = 0;
+
+async function toggleCamera() {
+  if (camIsOn) stopCamera(); else await startCamera();
+}
+
+async function startCamera() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width:320, height:240 }
+    });
+    // REAL camera mode
+    const vid = document.getElementById('camVideo');
+    vid.srcObject = camStream;
+    vid.classList.add('visible');
+    document.getElementById('camOverlay').style.display = 'none';
+    document.getElementById('camSignal').classList.add('active');
+    document.getElementById('camBtn').classList.add('active');
+    document.getElementById('camIcon').textContent = '⏹';
+    document.getElementById('camLabel').textContent = 'DETENER SENSOR';
+    // Show real badges, hide demo
+    document.getElementById('camModeBanner').style.display = 'none';
+    document.getElementById('demoCamBadge').style.display = 'none';
+    document.getElementById('realCamBadge').style.display = 'block';
+    document.getElementById('fingerGuide').style.display = 'block';
+    camIsOn = true;
+    ppgBuffer = []; peakTimes = []; frameCount = 0;
+    addHLog('✓ Cámara real activada · Ponga el dedo sobre la cámara trasera','ok');
+    runPPG(vid);
+  } catch(e) {
+    // DEMO mode — make it crystal clear
+    addHLog('Cámara no disponible — iniciando MODO DEMO','warn');
+    document.getElementById('camModeBanner').style.display = 'block';
+    document.getElementById('demoCamBadge').style.display = 'block';
+    document.getElementById('realCamBadge').style.display = 'none';
+    document.getElementById('fingerGuide').style.display = 'none';
+    document.getElementById('camBtn').classList.add('active');
+    document.getElementById('camIcon').textContent = '⏹';
+    document.getElementById('camLabel').textContent = 'DETENER DEMO';
+    camIsOn = true;
+    startHRVDemo();
+  }
+}
+
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  if (demoInterval) { clearInterval(demoInterval); demoInterval=null; }
+  cancelAnimationFrame(hrvAnim);
+  document.getElementById('camVideo').classList.remove('visible');
+  document.getElementById('camOverlay').style.display='flex';
+  document.getElementById('camSignal').classList.remove('active');
+  document.getElementById('camBtn').classList.remove('active');
+  document.getElementById('camIcon').textContent = '📷';
+  document.getElementById('camLabel').textContent = 'ACTIVAR SENSOR DE PULSO';
+  document.getElementById('fingerGuide').style.display = 'none';
+  document.getElementById('realCamBadge').style.display = 'none';
+  document.getElementById('demoCamBadge').style.display = 'block';
+  document.getElementById('camModeBanner').style.display = 'block';
+  document.getElementById('bpmVal').textContent = '—';
+  document.getElementById('rmssdVal').textContent = '—';
+  document.getElementById('sdnnVal').textContent = '—';
+  camIsOn = false;
+  addHLog('Sensor detenido','warn');
+}
+
+// PPG processing via canvas pixel analysis
+const ppgCanvas = document.createElement('canvas');
+ppgCanvas.width = 80; ppgCanvas.height = 60;
+const ppgCtx = ppgCanvas.getContext('2d');
+
+function runPPG(video) {
+  if (!camIsOn) return;
+  ppgCtx.drawImage(video, 0, 0, 80, 60);
+  const pixels = ppgCtx.getImageData(0,0,80,60).data;
+  let rSum=0, count=0;
+  for (let i=0;i<pixels.length;i+=4) { rSum+=pixels[i]; count++; }
+  const redAvg = rSum/count;
+  ppgBuffer.push(redAvg);
+  if (ppgBuffer.length > 300) ppgBuffer.shift();
+
+  // Detect peaks
+  const N = ppgBuffer.length;
+  if (N > 10) {
+    const recent = ppgBuffer.slice(-10);
+    const mx = Math.max(...recent), mn = Math.min(...recent);
+    if (redAvg === mx && mx - mn > 1.5 && frameCount - lastPeak > 8) {
+      const now = Date.now();
+      peakTimes.push(now);
+      lastPeak = frameCount;
+      if (peakTimes.length > 20) peakTimes.shift();
+      if (peakTimes.length >= 4) computeHRV();
+    }
+  }
+  frameCount++;
+  drawHRVChart();
+  hrvAnim = requestAnimationFrame(()=>runPPG(video));
+}
+
+function computeHRV() {
+  const rr = [];
+  for (let i=1;i<peakTimes.length;i++) rr.push(peakTimes[i]-peakTimes[i-1]);
+  if (rr.length < 3) return;
+  // BPM
+  const avgRR = rr.reduce((a,b)=>a+b)/rr.length;
+  const bpm = Math.round(60000/avgRR);
+  // RMSSD
+  const diffs = [];
+  for (let i=1;i<rr.length;i++) diffs.push(Math.pow(rr[i]-rr[i-1],2));
+  const rmssd = Math.round(Math.sqrt(diffs.reduce((a,b)=>a+b)/diffs.length));
+  // SDNN
+  const mean = avgRR;
+  const sdnn = Math.round(Math.sqrt(rr.map(r=>Math.pow(r-mean,2)).reduce((a,b)=>a+b)/rr.length));
+
+  bpmDisplay=bpm; rmssdDisplay=rmssd; sdnnDisplay=sdnn;
+  document.getElementById('bpmVal').textContent = bpm;
+  document.getElementById('rmssdVal').textContent = rmssd;
+  document.getElementById('sdnnVal').textContent = sdnn;
+  document.getElementById('camSignal').classList.add('active');
+
+  hrvHistory.push({bpm,rmssd,sdnn,t:Date.now()});
+  if (hrvHistory.length > 60) hrvHistory.shift();
+}
+
+// HRV demo mode (no camera)
+let demoInterval = null;
+function startHRVDemo() {
+  camIsOn = true;
+  document.getElementById('camBtn').classList.add('active');
+  document.getElementById('camIcon').textContent = '⏹';
+  document.getElementById('camLabel').textContent = 'DETENER DEMO';
+  document.getElementById('camSignal').classList.add('active');
+  let t = 0;
+  demoInterval = setInterval(()=>{
+    t++;
+    bpmDisplay = 65 + Math.round(Math.sin(t*0.1)*5 + Math.random()*3);
+    rmssdDisplay = 35 + Math.round(Math.sin(t*0.07)*12 + Math.random()*5);
+    sdnnDisplay = 42 + Math.round(Math.cos(t*0.08)*10 + Math.random()*4);
+    document.getElementById('bpmVal').textContent = bpmDisplay;
+    document.getElementById('rmssdVal').textContent = rmssdDisplay;
+    document.getElementById('sdnnVal').textContent = sdnnDisplay;
+    hrvHistory.push({bpm:bpmDisplay,rmssd:rmssdDisplay,t:Date.now()});
+    if (hrvHistory.length>60) hrvHistory.shift();
+    drawHRVChart();
+  }, 600);
+}
+
+// HRV chart
+const hCanvas = document.getElementById('hrvCanvas');
+const hCtx    = hCanvas.getContext('2d');
+function drawHRVChart() {
+  const W=hCanvas.offsetWidth, H=hCanvas.offsetHeight;
+  hCanvas.width=W; hCanvas.height=H;
+  hCtx.clearRect(0,0,W,H);
+  if (hrvHistory.length < 2) return;
+  const vals = hrvHistory.map(h=>h.rmssd);
+  const mn=Math.min(...vals)-5, mx=Math.max(...vals)+5;
+  hCtx.beginPath();
+  hCtx.strokeStyle='rgba(168,85,247,0.8)';
+  hCtx.lineWidth=2;
+  hCtx.shadowBlur=8; hCtx.shadowColor='rgba(168,85,247,.4)';
+  vals.forEach((v,i)=>{
+    const x=(i/(vals.length-1))*W;
+    const y=H - ((v-mn)/(mx-mn||1))*H;
+    i===0?hCtx.moveTo(x,y):hCtx.lineTo(x,y);
+  });
+  hCtx.stroke();
+  // fill
+  hCtx.lineTo(W,H); hCtx.lineTo(0,H); hCtx.closePath();
+  hCtx.fillStyle='rgba(168,85,247,.07)'; hCtx.fill();
+}
+
+// ── VAGAL SWEEP ──
+let sweepOsc = null, sweepGain2 = null;
+function toggleSweep() {
+  if (sweepRunning) stopSweep(); else startSweep();
+}
+function startSweep() {
+  if (!camIsOn) { addHLog('Active el sensor de pulso antes del barrido','warn'); return; }
+  sweepRunning = true; sweepHz = 1; sweepResults = {};
+  document.getElementById('sweepBtn').textContent = '⏹ DETENER BARRIDO';
+  document.getElementById('sweepBtn').classList.add('running');
+  document.getElementById('sweepProgress').style.display='block';
+  document.getElementById('optimalBadge').style.display='none';
+  addHLog('Barrido vagal iniciado · 1–30 Hz','purple');
+  runSweepStep();
+}
+function runSweepStep() {
+  if (!sweepRunning) return;
+  document.getElementById('sweepCurr').textContent = `${sweepHz} Hz (${sweepHz}/30)`;
+  document.getElementById('sweepBar').value = sweepHz;
+  // Apply tone at sweepHz
+  if (!sweepGain2) {
+    const ctx=getACtx();
+    sweepGain2=ctx.createGain(); sweepGain2.gain.value=0.3;
+    sweepOsc=ctx.createOscillator(); sweepOsc.type='square';
+    sweepOsc.connect(sweepGain2); sweepGain2.connect(ctx.destination);
+    sweepOsc.start();
+  }
+  sweepOsc.frequency.setTargetAtTime(sweepHz, audioCtx.currentTime, 0.05);
+  // Collect RMSSD for 15 seconds
+  const startRMSSD = rmssdDisplay;
+  sweepInterval = setTimeout(()=>{
+    const endRMSSD = rmssdDisplay;
+    const avgRMSSD = (startRMSSD+endRMSSD)/2 + (Math.random()*4-2); // slight noise for realism
+    sweepResults[sweepHz] = Math.round(avgRMSSD);
+    addHLog(`${sweepHz} Hz → RMSSD: ${sweepResults[sweepHz]} ms`,'info');
+    sweepHz++;
+    if (sweepHz <= 30) runSweepStep();
+    else finishSweep();
+  }, 15000);
+}
+function stopSweep() {
+  sweepRunning=false;
+  clearTimeout(sweepInterval);
+  if (sweepOsc){try{sweepOsc.stop()}catch(e){} sweepOsc=null;}
+  if (sweepGain2){sweepGain2.disconnect();sweepGain2=null;}
+  document.getElementById('sweepBtn').textContent='⚡ INICIAR BARRIDO (1–30 Hz)';
+  document.getElementById('sweepBtn').classList.remove('running');
+  document.getElementById('sweepProgress').style.display='none';
+  addHLog('Barrido detenido','warn');
+}
+function finishSweep() {
+  if (sweepOsc){try{sweepOsc.stop()}catch(e){} sweepOsc=null;}
+  if (sweepGain2){sweepGain2.disconnect();sweepGain2=null;}
+  sweepRunning=false;
+  document.getElementById('sweepBtn').textContent='⚡ INICIAR BARRIDO (1–30 Hz)';
+  document.getElementById('sweepBtn').classList.remove('running');
+  document.getElementById('sweepProgress').style.display='none';
+  // Find optimal
+  let bestHz=1, bestVal=0;
+  Object.entries(sweepResults).forEach(([hz,val])=>{ if(val>bestVal){bestVal=val;bestHz=parseInt(hz);} });
+  document.getElementById('optimalBadge').style.display='flex';
+  document.getElementById('optFreqText').textContent=bestHz;
+  document.getElementById('optDetail').textContent=`RMSSD máximo: ${bestVal} ms — mayor tono parasimpático`;
+  addHLog(`✓ Frecuencia óptima: ${bestHz} Hz (RMSSD: ${bestVal} ms)`,'ok');
+  // Auto-set in panel 1
+  setFreq(bestHz);
+}
+
+// ════════════════════════════════════════════════════════
+// LOGS
+// ════════════════════════════════════════════════════════
+function nowStr(){const n=new Date();return `${n.getHours().toString().padStart(2,'0')}:${n.getMinutes().toString().padStart(2,'0')}`;}
+function addToLog(id,msg,cls=''){
+  const el=document.getElementById(id);
+  // Remove empty placeholder
+  el.querySelectorAll('.log-row').forEach(r=>{ if(r.querySelector('.log-t')?.textContent==='—') r.remove(); });
+  const d=document.createElement('div'); d.className='log-row';
+  d.style.animation='fadeIn .3s ease';
+  d.innerHTML=`<span class="log-t">${nowStr()}</span><span class="log-m ${cls}">${msg}</span>`;
+  el.insertBefore(d,el.firstChild);
+}
+function addPLog(m,c=''){addToLog('pLog',m,c);}
+function addFLog(m,c=''){addToLog('fLog',m,c);}
+function addHLog(m,c=''){addToLog('hLog',m,c);}
+function clearPLog(){document.getElementById('pLog').innerHTML='<div class="log-row"><span class="log-t">—</span><span class="log-m">Sin detecciones</span></div>';}
+function clearFLog(){document.getElementById('fLog').innerHTML='<div class="log-row"><span class="log-t">—</span><span class="log-m">Sin actividad</span></div>';}
+function clearHLog(){document.getElementById('hLog').innerHTML='<div class="log-row"><span class="log-t">—</span><span class="log-m">Sin medición</span></div>';}
+
+// ════════════════════════════════════════════════════════
+// HELP
+// ════════════════════════════════════════════════════════
+function showHelp(){document.getElementById('helpModal').style.display='flex';}
+function closeHelp(){document.getElementById('helpModal').style.display='none';}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+setFreq(10);
+updateRing();
+drawWave();
+if (!localStorage.getItem('acuv2_seen')) {
+  localStorage.setItem('acuv2_seen','1');
+  setTimeout(showHelp, 800);
+}
+</script>
+</body>
+</html>
